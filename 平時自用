@@ -1055,7 +1055,7 @@ local function buildColorTeleportGui()
 	healBlockBtn.Size = UDim2.fromOffset(74, 24)
 	healBlockBtn.Position = UDim2.new(1, -162, 0, 7)
 	healBlockBtn.BackgroundColor3 = Color3.fromRGB(185, 28, 28)
-	healBlockBtn.Text = "拉黑最近"
+	healBlockBtn.Text = "忽略最近"
 	healBlockBtn.TextColor3 = Color3.new(1, 1, 1)
 	healBlockBtn.Font = Enum.Font.GothamBold
 	healBlockBtn.TextSize = 11
@@ -1099,7 +1099,7 @@ local function buildColorTeleportGui()
 	healClearBlBtn.Size = UDim2.new(1, -20, 0, 22)
 	healClearBlBtn.Position = UDim2.fromOffset(10, 102)
 	healClearBlBtn.BackgroundColor3 = Color3.fromRGB(63, 63, 70)
-	healClearBlBtn.Text = "清除補血黑名單"
+	healClearBlBtn.Text = "清除補血忽略名單"
 	healClearBlBtn.TextColor3 = Color3.new(1, 1, 1)
 	healClearBlBtn.Font = Enum.Font.GothamBold
 	healClearBlBtn.TextSize = 11
@@ -1141,7 +1141,7 @@ local function buildColorTeleportGui()
 	ammoBlockBtn.Size = UDim2.fromOffset(74, 24)
 	ammoBlockBtn.Position = UDim2.new(1, -162, 0, 7)
 	ammoBlockBtn.BackgroundColor3 = Color3.fromRGB(185, 28, 28)
-	ammoBlockBtn.Text = "拉黑最近"
+	ammoBlockBtn.Text = "忽略最近"
 	ammoBlockBtn.TextColor3 = Color3.new(1, 1, 1)
 	ammoBlockBtn.Font = Enum.Font.GothamBold
 	ammoBlockBtn.TextSize = 11
@@ -1185,7 +1185,7 @@ local function buildColorTeleportGui()
 	ammoClearBlBtn.Size = UDim2.new(1, -20, 0, 22)
 	ammoClearBlBtn.Position = UDim2.fromOffset(10, 102)
 	ammoClearBlBtn.BackgroundColor3 = Color3.fromRGB(63, 63, 70)
-	ammoClearBlBtn.Text = "清除彈藥黑名單"
+	ammoClearBlBtn.Text = "清除彈藥忽略名單"
 	ammoClearBlBtn.TextColor3 = Color3.new(1, 1, 1)
 	ammoClearBlBtn.Font = Enum.Font.GothamBold
 	ammoClearBlBtn.TextSize = 11
@@ -1321,11 +1321,11 @@ local function buildColorTeleportGui()
 	end
 
 	local healListFrame, healListHeader, healScroll = createListPanel(
-		"補血座標選項（左鍵傳送 / 右側拉黑）",
+		"補血座標選項（左鍵傳送 / 右側忽略）",
 		Color3.fromRGB(187, 247, 208)
 	)
 	local ammoListFrame, ammoListHeader, ammoScroll = createListPanel(
-		"彈藥座標選項（左鍵傳送 / 右側拉黑）",
+		"彈藥座標選項（左鍵傳送 / 右側忽略）",
 		Color3.fromRGB(254, 240, 138)
 	)
 
@@ -1435,7 +1435,7 @@ local function buildColorTeleportGui()
 		end
 
 		if isPosInBlacklist(target.Position, bl, expiry, isHeal) then
-			return false, "該位置已拉黑"
+			return false, "該位置已忽略"
 		end
 
 		local offsetY = (target.Size.Y * 0.5) + 3.5
@@ -1452,7 +1452,7 @@ local function buildColorTeleportGui()
 		if not chosen then
 			local autoBlocked = blacklistUselessParts(category, character)
 			if autoBlocked > 0 then
-				return false, string.format("無可用目標（已拉黑 %d）", autoBlocked)
+				return false, string.format("無可用目標（已忽略 %d）", autoBlocked)
 			end
 			return false, "無可用目標"
 		end
@@ -1638,7 +1638,7 @@ local function buildColorTeleportGui()
 
 		local shown = math.min(#candidates, MAX_LIST_ITEMS)
 		header.Text = string.format(
-			"%s座標選項（%d / %d，左鍵傳送 / 右側拉黑）",
+			"%s座標選項（%d / %d，左鍵傳送 / 右側忽略）",
 			isHeal and "補血" or "彈藥",
 			shown,
 			#candidates
@@ -1683,7 +1683,7 @@ local function buildColorTeleportGui()
 			blockBtn.TextColor3 = Color3.new(1, 1, 1)
 			blockBtn.Font = Enum.Font.GothamBold
 			blockBtn.TextSize = 11
-			blockBtn.Text = "拉黑"
+			blockBtn.Text = "忽略"
 			blockBtn.Parent = row
 			Instance.new("UICorner", blockBtn).CornerRadius = UDim.new(0, 5)
 
@@ -1697,7 +1697,7 @@ local function buildColorTeleportGui()
 						addAmmoBlacklist(pos, false)
 						pruneQueueByBlacklist(ammoQueue, ammoBlacklist, ammoBlacklistExpiry, false)
 					end
-					infoLabel.Text = string.format("已拉黑：%s (%s)", part.Name, formatCoord(pos))
+					infoLabel.Text = string.format("已忽略：%s (%s)", part.Name, formatCoord(pos))
 					syncUI()
 				end
 			end)
@@ -1866,10 +1866,10 @@ local function buildColorTeleportGui()
 		checkRemainingBlacklists()
 		local below, hp, maxHp = getHealthInfo()
 		local pct = maxHp > 0 and math.floor((hp / maxHp) * 100) or 0
-		healInfoLabel.Text = string.format("HP %d%%(%s) · 數量 %d · 黑 %d", pct, below and "可補" or "正常", healCount, healBlacklistCount)
-		ammoInfoLabel.Text = string.format("255,176,0 · 數量 %d · 黑 %d", ammoCount, ammoBlacklistCount)
-		healClearBlBtn.Text = string.format("清除補血黑名單 (%d)", healBlacklistCount)
-		ammoClearBlBtn.Text = string.format("清除彈藥黑名單 (%d)", ammoBlacklistCount)
+		healInfoLabel.Text = string.format("HP %d%%(%s) · 數量 %d · 忽略數量 %d", pct, below and "可補" or "正常", healCount, healBlacklistCount)
+		ammoInfoLabel.Text = string.format("255,176,0 · 數量 %d · 忽略數量 %d", ammoCount, ammoBlacklistCount)
+		healClearBlBtn.Text = string.format("清除補血忽略名單 (%d)", healBlacklistCount)
+		ammoClearBlBtn.Text = string.format("清除彈藥忽略名單 (%d)", ammoBlacklistCount)
 		updateMagUI()
 		updateListPositions()
 		rebuildCategoryList("HEAL")
@@ -2019,14 +2019,14 @@ local function buildColorTeleportGui()
 
 	healClearBlBtn.MouseButton1Click:Connect(function()
 		clearBlacklist("HEAL")
-		healInfoLabel.Text = "已清除補血黑名單"
+		healInfoLabel.Text = "已清除補血忽略名單"
 		syncUI()
 		if autoHealTeleport then drainQueues() end
 	end)
 
 	ammoClearBlBtn.MouseButton1Click:Connect(function()
 		clearBlacklist("AMMO")
-		ammoInfoLabel.Text = "已清除彈藥黑名單"
+		ammoInfoLabel.Text = "已清除彈藥忽略名單"
 		syncUI()
 		if autoAmmoTeleport then drainQueues() end
 	end)
@@ -2041,7 +2041,7 @@ local function buildColorTeleportGui()
 		local nextTarget = findNextTeleportTarget(category, character, root)
 
 		if not nextTarget then
-			label.Text = isHeal and "已無下一個補血目標可拉黑" or "已無下一個彈藥目標可拉黑"
+			label.Text = isHeal and "已無下一個補血目標可忽略" or "已無下一個彈藥目標可忽略"
 			return
 		end
 
@@ -2053,7 +2053,7 @@ local function buildColorTeleportGui()
 			pruneQueueByBlacklist(ammoQueue, ammoBlacklist, ammoBlacklistExpiry, false)
 		end
 
-		label.Text = string.format("已拉黑下一個目標：%s", nextTarget.Name)
+		label.Text = string.format("已忽略下一個目標：%s", nextTarget.Name)
 		syncUI()
 	end
 
