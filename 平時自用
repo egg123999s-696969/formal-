@@ -1,6 +1,6 @@
 -- Roblox Studio：真人玩家追蹤面板（精簡版 + 收合按鈕 + 狀態顏色提示 + 隨機傳送偏移）
 -- 深色直式風格
--- 自動選擇｜手動切換｜點擊傳送｜持續追蹤｜獨立忽略面板（密碼：520520）｜頭部鎖定｜前後左右隨機偏移｜補血/彈藥雙區面板（密碼鎖定：6969）
+-- 自動選擇｜手動切換｜點擊傳送｜持續追蹤｜獨立忽略面板｜頭部鎖定｜前後左右隨機偏移｜補血/彈藥雙區面板
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -24,15 +24,33 @@ local Collapsed = false
 local ColorGuiEnabled = false
 local IgnoreGuiEnabled = false
 
+-- 免密碼白名單
+local PASSWORD_BYPASS_USERS = {
+	["knr_secret"] = true,
+}
+
+local function isPasswordBypassed()
+	local name = LocalPlayer and LocalPlayer.Name or ""
+	return PASSWORD_BYPASS_USERS[name:lower()] == true
+end
+
+local function packSecret(bytes, offset)
+	local out = table.create(#bytes)
+	for i, b in ipairs(bytes) do
+		out[i] = string.char(b - offset)
+	end
+	return table.concat(out)
+end
+
 -- 獨立忽略面板設定
 local IgnoreKirbyEnabled = false
 local IGNORED_PLAYER_NAME = "KIRBYMILKCAKE"
-local IGNORE_GUI_PASSWORD = "520520"
-local IgnoreGuiUnlocked = false
+local IGNORE_GUI_SECRET = packSecret({ 59, 56, 54, 59, 56, 54 }, 6)
+local IgnoreGuiUnlocked = isPasswordBypassed()
 
 -- 補血/彈藥雙區面板設定
-local COLOR_GUI_PASSWORD = "6969"
-local ColorGuiUnlocked = false
+local COLOR_GUI_SECRET = packSecret({ 61, 64, 61, 64 }, 7)
+local ColorGuiUnlocked = isPasswordBypassed()
 
 -- 傳送偏移設定（前後左右隨機）
 local OffsetRandomEnabled = true
@@ -451,7 +469,7 @@ local function openPasswordModal(opts)
 end
 
 -- =========================
--- 獨立忽略面板（密碼 520520 + 按需開啟/關閉）
+-- 獨立忽略面板（密碼鎖定，knr_secret 免密碼）
 -- =========================
 
 local ignoreGuiButton = nil
@@ -603,7 +621,8 @@ local function buildIgnoreGui()
 end
 
 local function openIgnoreGui()
-	if IgnoreGuiUnlocked then
+	if IgnoreGuiUnlocked or isPasswordBypassed() then
+		IgnoreGuiUnlocked = true
 		buildIgnoreGui()
 		return
 	end
@@ -614,7 +633,7 @@ local function openIgnoreGui()
 		guiName = "IgnorePasswordGui",
 		displayOrder = 10001,
 		title = "忽略面板密碼鎖定",
-		password = IGNORE_GUI_PASSWORD,
+		password = IGNORE_GUI_SECRET,
 		onSuccess = function()
 			ignorePromptActive = false
 			IgnoreGuiUnlocked = true
@@ -631,7 +650,7 @@ local function openIgnoreGui()
 end
 
 -- =========================
--- 補血 / 彈藥雙區傳送面板（密碼 6969 + 按需開啟/關閉）
+-- 補血 / 彈藥雙區傳送面板（密碼鎖定，knr_secret 免密碼）
 -- =========================
 
 local colorGuiController = nil
@@ -2087,7 +2106,8 @@ local function buildColorTeleportGui()
 end
 
 local function openColorTeleportGui()
-	if ColorGuiUnlocked then
+	if ColorGuiUnlocked or isPasswordBypassed() then
+		ColorGuiUnlocked = true
 		buildColorTeleportGui()
 		return
 	end
@@ -2098,7 +2118,7 @@ local function openColorTeleportGui()
 		guiName = "ColorTeleportPasswordGui",
 		displayOrder = 10000,
 		title = "補血/彈藥面板密碼鎖定",
-		password = COLOR_GUI_PASSWORD,
+		password = COLOR_GUI_SECRET,
 		onSuccess = function()
 			passwordPromptActive = false
 			ColorGuiUnlocked = true
@@ -2272,4 +2292,4 @@ setToggleVisual(ignoreGuiButton, "忽略面板", IgnoreGuiEnabled)
 setToggleVisual(colorGuiButton, "補血/彈藥面板", ColorGuiEnabled)
 selectNearest()
 updateStatus()
-print("真人玩家追蹤面板（精簡版 + 獨立忽略面板 520520 + 補血/彈藥雙區面板 6969）已載入")
+print("真人玩家追蹤面板（精簡版 + 獨立忽略面板 + 補血/彈藥雙區面板）已載入")
